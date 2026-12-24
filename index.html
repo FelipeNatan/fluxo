@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fluxo — Auto-hipnose para o trabalho</title>
+<meta name="description" content="Sessões guiadas de auto-hipnose para entrar em estado de fluxo antes de trabalhar. Funciona offline.">
+<meta name="theme-color" content="#0c0f13">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fluxo">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230c0f13'/%3E%3Ccircle cx='256' cy='256' r='150' fill='none' stroke='%232a3a44' stroke-width='10'/%3E%3Ccircle cx='256' cy='256' r='100' fill='none' stroke='%233f5a66' stroke-width='10'/%3E%3Ccircle cx='256' cy='256' r='48' fill='%237fa3ad'/%3E%3C/svg%3E">
+
+<style>
+/* =====================================================================
+   ESTILOS
+   Mobile-first, modo escuro, contraste baixo de propósito: a tela não
+   deve estimular a visão logo antes de a pessoa fechar os olhos.
+   ===================================================================== */
+:root {
+  --fundo: #0c0f13;
+  --superficie: #12171d;
+  --borda: #1e2630;
+  --texto: #8f9aa8;
+  --suave: #727d8c;
+  --destaque: #7fa3ad;
+  --destaque-fundo: #16232a;
+  --raio: 16px;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  color-scheme: dark;
+  background: var(--fundo);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tela {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: calc(1.75rem + env(safe-area-inset-top)) 1.25rem calc(2rem + env(safe-area-inset-bottom));
+}
+
+/* ---------- Tela inicial ---------- */
+.topo { margin-bottom: 2rem; }
+h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--destaque);
+}
+.lema { margin: 0.25rem 0 0; color: var(--suave); }
+
+section { margin-bottom: 1.75rem; }
+
+.rotulo {
+  display: block;
+  margin: 0 0 0.6rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--texto);
+}
+.ajuda {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: var(--suave);
+}
+
+input[type="text"], select {
+  width: 100%;
+  min-height: 56px;
+  padding: 0 1rem;
+  font: inherit;                 /* 17px: evita o zoom automático do iOS */
+  color: var(--texto);
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  outline: none;
+}
+input[type="text"]::placeholder { color: #55606e; }
+input[type="text"]:focus, select:focus { border-color: var(--destaque); }
+
+/* Cartões de roteiro (rádios disfarçados) */
+.oculto {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.cartao {
+  display: block;
+  margin-bottom: 0.6rem;
+  padding: 0.95rem 1rem;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.cartao strong {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-weight: 500;
+  color: var(--texto);
+}
+.cartao strong small { font-weight: 400; font-size: 0.85rem; color: var(--suave); white-space: nowrap; }
+.cartao span { display: block; margin-top: 0.15rem; font-size: 0.9rem; color: var(--suave); }
+input:checked + .cartao { border-color: var(--destaque); background: var(--destaque-fundo); }
+input:checked + .cartao strong { color: var(--destaque); }
+input:focus-visible + .cartao { outline: 2px solid var(--destaque); outline-offset: 2px; }
+
+/* Botões grandes, fáceis de tocar */
+.botao {
+  display: block;
+  width: 100%;
+  min-height: 60px;
+  padding: 0 1.25rem;
+  font: inherit;
+  font-weight: 500;
+  border-radius: var(--raio);
+  border: 1px solid var(--borda);
+  background: var(--superficie);
+  color: var(--texto);
+  cursor: pointer;
+}
+.botao.principal {
+  background: var(--destaque-fundo);
+  border-color: #2c4450;
+  color: var(--destaque);
+  font-size: 1.1rem;
+}
+.botao:active { filter: brightness(1.2); }
+.botao:disabled { opacity: 0.45; cursor: not-allowed; }
+.botao:focus-visible, .botao-texto:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--destaque);
+  outline-offset: 2px;
+}
+.botao-texto {
+  min-height: 48px;
+  padding: 0 1rem;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--suave);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Painéis recolhíveis (ajustes e histórico) */
+.painel {
+  margin-top: 0.75rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+.painel summary {
+  min-height: 56px;
+  padding: 0 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  list-style: none;
+  border-radius: var(--raio);
+}
+.painel summary::-webkit-details-marker { display: none; }
+.painel summary::after { content: "+"; color: var(--suave); font-size: 1.2rem; }
+.painel[open] summary::after { content: "–"; }
+.painel-corpo { padding: 0.25rem 1rem 1.1rem; }
+.campo { margin-top: 1.1rem; }
+.campo:first-child { margin-top: 0; }
+.campo .rotulo { display: flex; justify-content: space-between; font-size: 0.92rem; }
+.campo .rotulo output { color: var(--suave); font-variant-numeric: tabular-nums; }
+.painel select, .painel input[type="text"] { background: var(--fundo); }
+
+input[type="range"] {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--destaque);
+  background: transparent;
+}
+
+#lista-historico { margin: 0; padding: 0; list-style: none; font-size: 0.9rem; }
+#lista-historico li { padding: 0.55rem 0; border-bottom: 1px solid var(--borda); }
+#lista-historico li:last-child { border-bottom: none; }
+#lista-historico small { display: block; color: var(--suave); overflow-wrap: anywhere; }
+
+#botao-iniciar { margin-top: 0.4rem; }
+#botao-instalar { margin-top: 0.75rem; }
+
+.aviso {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--borda);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--suave);
+}
+
+/* ---------- Tela da sessão: quase nada para olhar ---------- */
+.tela-centro {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.sessao-roteiro { margin: 0; font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase; color: #55606e; }
+.sessao-fase { margin: 0 0 1rem; min-height: 1.6em; color: var(--suave); }
+
+/* Orbe que "respira": 4 s expandindo, 6 s recolhendo */
+.orbe {
+  width: 11rem; height: 11rem;
+  margin: 2.5rem 0;
+  border-radius: 50%;
+  border: 1px solid #1c2a32;
+  display: grid;
+  place-items: center;
+}
+.orbe span {
+  width: 5.5rem; height: 5.5rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, #2b4550 0%, #17242b 70%);
+  animation: respirar 10s ease-in-out infinite;
+}
+.pausada .orbe span { animation-play-state: paused; }
+@keyframes respirar {
+  0%   { transform: scale(0.8);  opacity: 0.55; }
+  40%  { transform: scale(1.35); opacity: 1; }
+  100% { transform: scale(0.8);  opacity: 0.55; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbe span { animation: none; }
+  #barra-progresso { transition: none; }
+}
+
+.barra {
+  width: 100%;
+  max-width: 16rem;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--borda);
+  overflow: hidden;
+}
+#barra-progresso {
+  width: 0;
+  height: 100%;
+  background: #3f5a66;
+  transition: width 2s linear;
+}
+.tela-centro .botao { max-width: 16rem; margin-top: 2rem; }
+.tela-centro .botao-texto { margin-top: 0.5rem; }
+.tela-centro h2 { margin: 0 0 0.5rem; font-weight: 500; font-size: 1.35rem; color: var(--destaque); }
+.tela-centro p { max-width: 22rem; }
+</style>
+</head>
+
+<body>
+
+<!-- ===================== TELA INICIAL ===================== -->
+<main id="tela-inicio" class="tela">
+  <header class="topo">
+    <h1>Fluxo</h1>
+    <p class="lema">Alguns minutos de calma antes de começar o trabalho.</p>
+  </header>
+
+  <section>
+    <label class="rotulo" for="campo-tarefa">O que você vai fazer agora?</label>
+    <input id="campo-tarefa" type="text" maxlength="100" autocomplete="off" enterkeyhint="done"
+           placeholder="ex.: programar uma funcionalidade">
+    <p class="ajuda">Opcional. Uma frase curta começando pelo verbo, como “atender um cliente” ou “estudar”. O roteiro se adapta a ela.</p>
+  </section>
+
+  <section>
+    <h2 class="rotulo" id="titulo-roteiros">Escolha o roteiro</h2>
+    <div id="lista-roteiros" role="radiogroup" aria-labelledby="titulo-roteiros"></div>
+  </section>
+
+  <button id="botao-iniciar" class="botao principal" type="button">Iniciar sessão</button>
+  <p id="aviso-voz" class="ajuda" hidden></p>
+
+  <details class="painel">
+    <summary>Voz e ajustes</summary>
+    <div class="painel-corpo">
+      <div class="campo">
+        <label class="rotulo" for="seletor-voz">Voz da narração</label>
+        <select id="seletor-voz"><option value="">Carregando vozes…</option></select>
+        <p id="dica-voz" class="ajuda" hidden></p>
+      </div>
+      <div class="campo">
+        <label class="rotulo" for="controle-velocidade">Velocidade <output id="valor-velocidade"></output></label>
+        <input id="controle-velocidade" type="range" min="0.6" max="1.1" step="0.05">
+      </div>
+      <div class="campo">
+        <label class="rotulo" for="controle-tom">Tom <output id="valor-tom"></output></label>
+        <input id="controle-tom" type="range" min="0.7" max="1.2" step="0.05">
+      </div>
+      <div class="campo">
+        <button id="botao-testar" class="botao" type="button">Testar voz</button>
+      </div>
+      <div class="campo">
+        <label class="rotulo" for="campo-ancora">Sua âncora pessoal</label>
+        <input id="campo-ancora" type="text" maxlength="80" autocomplete="off" enterkeyhint="done"
+               placeholder="uma respiração funda e lenta">
+        <p class="ajuda">O gesto simples que vai reativar este estado no dia a dia. Ex.: “tocar o polegar no indicador”.</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="painel">
+    <summary>Histórico <span id="contagem-historico" class="ajuda" style="margin:0 0.75rem 0 auto"></span></summary>
+    <div class="painel-corpo">
+      <ul id="lista-historico"></ul>
+      <button id="botao-limpar" class="botao-texto" type="button" hidden>Limpar histórico</button>
+    </div>
+  </details>
+
+  <button id="botao-instalar" class="botao" type="button" hidden>Instalar app</button>
+  <p id="dica-instalar" class="ajuda" hidden></p>
+
+  <footer class="aviso">
+    Não ouça este áudio dirigindo ou operando máquinas. Ele não substitui acompanhamento médico ou psicológico.
+  </footer>
+
+  <noscript><p class="aviso">Este app precisa de JavaScript ativado para funcionar.</p></noscript>
+</main>
+
+<!-- ===================== TELA DA SESSÃO ===================== -->
+<section id="tela-sessao" class="tela tela-centro" hidden>
+  <p id="sessao-roteiro" class="sessao-roteiro"></p>
+  <div class="orbe" aria-hidden="true"><span></span></div>
+  <p id="sessao-fase" class="sessao-fase"></p>
+  <div class="barra" aria-hidden="true"><div id="barra-progresso"></div></div>
+  <p id="sessao-tempo" class="ajuda"></p>
+  <button id="botao-pausar" class="botao principal" type="button">Pausar</button>
+  <button id="botao-encerrar" class="botao-texto" type="button">Encerrar sessão</button>
+  <p id="dica-tela" class="ajuda" hidden>Este navegador não mantém a tela ligada sozinho. Se a tela apagar, o áudio pode parar.</p>
+</section>
+
+<!-- ===================== TELA DE CONCLUSÃO ===================== -->
+<section id="tela-fim" class="tela tela-centro" hidden>
+  <h2>Sessão concluída</h2>
+  <p id="fim-mensagem"></p>
+  <button id="botao-voltar" class="botao principal" type="button">Voltar ao início</button>
+</section>
+
+<script>
+'use strict';
+
+/* =====================================================================
+   1. CONFIGURAÇÃO E ARMAZENAMENTO
+   ===================================================================== */
+
+const VELOCIDADE_PADRAO = 0.85;   // rate da Web Speech API
+const TOM_PADRAO = 0.95;          // pitch da Web Speech API
+const LIMITE_FRASE = 140;         // máx. de caracteres por fala (evita cortes de áudio no Android/iOS/Chrome)
+const INTERVALO_FRASES = 350;     // respiro, em ms, entre duas falas do mesmo bloco
+const CARACTERES_POR_SEGUNDO = 14;// ritmo médio de uma voz pt-BR em velocidade 1
+const ANCORA_PADRAO = 'uma respiração funda e lenta';
+
+const CHAVE_PREFS = 'fluxo.preferencias';
+const CHAVE_ANCORA = 'fluxo.ancora';
+const CHAVE_HISTORICO = 'fluxo.historico';
+
+/* Leitura e gravação no localStorage, à prova de modo privado e de dados corrompidos. */
+const Armazenamento = {
+  ler(chave, padrao) {
+    try {
+      const bruto = localStorage.getItem(chave);
+      return bruto === null ? padrao : JSON.parse(bruto);
+    } catch {
+      return padrao;
+    }
+  },
+  gravar(chave, valor) {
+    try { localStorage.setItem(chave, JSON.stringify(valor)); } catch { /* sem espaço ou bloqueado: segue sem salvar */ }
+  }
+};
+
+/* Preferências do usuário (voz, velocidade, tom, último roteiro e última tarefa). */
+const prefs = Object.assign(
+  { vozURI: '', vozNome: '', rate: VELOCIDADE_PADRAO, pitch: TOM_PADRAO, roteiro: 'trabalho-profundo', tarefa: '' },
+  Armazenamento.ler(CHAVE_PREFS, {})
+);
+const salvarPrefs = () => Armazenamento.gravar(CHAVE_PREFS, prefs);
+
+const $ = (id) => document.getElementById(id);
+
+
+/* =====================================================================
+   2. ROTEIROS
+   Cada roteiro tem exatamente 5 fases. Cada fase é uma lista de blocos
+   [texto, pausa], em que "pausa" é o silêncio real, em segundos, depois
+   da fala. O texto pode ser uma função do contexto (tarefa, âncora...),
+   o que permite adaptar a Fase 4 sem nenhuma IA externa.
+   ===================================================================== */
+
+const FASES = [
+  'Preparação e Foco',
+  'Indução e Relaxamento',
+  'Aprofundamento',
+  'Ressignificação e Ancoragem',
+  'Retorno'
+];
+
+/* Escolhe entre a frase com a tarefa informada e a versão genérica. */
+const comTarefa = (com, sem) => (c) => (c.tarefa ? com(c.tarefa) : sem);
+
+/* Convite para trazer a tarefa à mente (igual nos três roteiros). */
+const TRAZER_TAREFA = comTarefa(
+  (t) => `Agora, deixe vir à mente aquilo que você vai fazer em seguida: ${t}.`,
+  'Agora, deixe vir à mente a tarefa que espera por você logo em seguida.'
+);
+
+/* Fase 1 — comum aos roteiros, com uma abertura própria de cada um.
+   Respiração diafragmática: cerca de 4 s inspirando e 6 s expirando. */
+function fasePreparacao(abertura) {
+  return [
+    [abertura, 2],
+    ['Encontre uma posição confortável, com as costas apoiadas e os pés bem assentados no chão.', 3],
+    ['Deixe as mãos descansarem sobre as pernas, e permita que os ombros desçam um pouco.', 3],
+    ['Com os olhos ainda abertos, escolha um ponto à sua frente, um pouco acima da linha do olhar, e simplesmente descanse a visão nele.', 4],
+    ['Agora, leve a atenção para a respiração, deixando o ar descer até a barriga.', 2],
+    ['Inspire pelo nariz, em quatro tempos.', 2.5],
+    ['E solte o ar bem devagar, em seis tempos.', 4],
+    ['Mais uma vez, inspire, enchendo a barriga.', 2.5],
+    ['E solte, sem pressa nenhuma.', 4.5],
+    ['Uma última vez, inspire fundo.', 3],
+    ['E, ao soltar o ar, você pode deixar os olhos se fecharem suavemente.', 5],
+    ['Com os olhos fechados, a respiração pode encontrar sozinha um ritmo tranquilo.', 5]
+  ];
+}
+
+/* Fase 5 — contagem de 1 a 5, com um fecho próprio de cada roteiro. */
+function faseRetorno(fecho) {
+  return [
+    ['Daqui a pouco, vou contar de um a cinco. A cada número, você pode trazer consigo essa calma, junto com mais energia e clareza.', 2],
+    ['Um. O corpo começa a despertar, devagar, no seu tempo.', 2],
+    ['Dois. Uma disposição agradável se espalha pelos braços e pelas pernas. Talvez você queira mexer os dedos das mãos e dos pés.', 2],
+    ['Três. A respiração fica mais ampla, e a mente, mais clara e desperta.', 2],
+    ['Quatro. Os olhos se preparam para abrir, e surge uma vontade tranquila de começar.', 2],
+    ['Cinco. Olhos abertos, corpo desperto, mente clara, com toda a disposição para começar agora.', 2],
+    [fecho, 1]
+  ];
+}
+
+const ROTEIROS = [
+
+  /* ---------------------------------------------------------------- */
+  {
+    id: 'trabalho-profundo',
+    nome: 'Trabalho Profundo',
+    resumo: 'Silenciar as distrações e mergulhar inteiro em uma coisa só.',
+    fases: [
+      fasePreparacao('Este é um tempo só seu, antes de mergulhar no trabalho.'),
+
+      // Fase 2 — relaxamento progressivo, da cabeça aos pés
+      [
+        ['Enquanto a respiração segue o seu próprio ritmo, você pode deixar o corpo ir se soltando, uma parte de cada vez.', 3],
+        ['Talvez comece pelo alto da cabeça. A testa se alisa. Os olhos descansam por trás das pálpebras.', 4],
+        ['O maxilar pode se soltar, e a língua repousa dentro da boca.', 4],
+        ['Os ombros descem mais um pouco, como quem pousa no chão uma mochila pesada.', 5],
+        ['Essa sensação de soltura pode escorrer pelos braços, até as mãos, até a ponta de cada dedo.', 5],
+        ['O peito e a barriga se movem sozinhos, sem nenhum esforço seu.', 4],
+        ['E as pernas ficam pesadas e confortáveis, bem apoiadas, até os pés.', 5],
+        ['E, enquanto o corpo descansa, talvez você note que os pensamentos também podem desacelerar.', 4],
+        ['Não é preciso resolver nada agora. Os prazos, as cobranças, os resultados de amanhã podem esperar do lado de fora, por alguns minutos.', 5],
+        ['Se algum pensamento aparecer, você pode deixá-lo passar, como uma nuvem que atravessa o céu devagar.', 5],
+        ['Neste momento, só existe um lugar para estar: aqui. E só um tempo: agora.', 6]
+      ],
+
+      // Fase 3 — descida até a oficina silenciosa
+      [
+        ['Agora, você pode imaginar que está diante de uma escada de cinco degraus, que desce até uma oficina silenciosa.', 3],
+        ['A cada degrau, o mundo lá fora fica um pouco mais distante, e a calma, um pouco mais funda.', 3],
+        ['Cinco. O primeiro passo, e os ruídos começam a ficar para trás.', 3],
+        ['Quatro. Mais fundo, mais devagar.', 3],
+        ['Três. As notificações, as mensagens, as urgências dos outros ficam lá em cima.', 3],
+        ['Dois. Quase chegando, com o corpo cada vez mais solto.', 3],
+        ['Um. Você chega à oficina.', 4],
+        ['É um lugar só seu. A luz é suave, o ar é calmo, e cada ferramenta está no seu lugar.', 4],
+        ['Aqui dentro, não há pressa nem plateia. Só você, a bancada e o trabalho à sua frente.', 6]
+      ],
+
+      // Fase 4 — núcleo: soltar o resultado, prazer de fazer bem feito, servir, âncora
+      [
+        ['Nesta oficina, você pode perceber algo curioso.', 2],
+        ['Durante muito tempo, talvez a sua mente tenha corrido na frente, atrás do resultado, do elogio, da aprovação de alguém.', 4],
+        ['E você pode notar como é cansativo viver sempre lá na frente, num lugar que ainda não existe.', 4],
+        ['Então, só por agora, você pode pousar esse peso em cima da bancada. O prêmio, a nota, a opinião dos outros. Tudo isso pode ficar ali, descansando.', 6],
+        ['E perceba como os ombros ficam mais leves quando o resultado deixa de ser um juiz.', 5],
+        [TRAZER_TAREFA, 4],
+        ['Imagine-se começando, com calma. Um passo de cada vez. Uma coisa só.', 4],
+        [(c) => `Talvez você note um prazer discreto surgindo em ${c.detalhe}.`, 4],
+        ['É a satisfação tranquila de quem faz bem feito. Não para ser visto. Simplesmente porque fazer bem feito é bom.', 5],
+        ['Quanto mais a atenção mergulha na tarefa, mais o tempo parece se aquietar. As distrações perdem a graça, e o trabalho ganha profundidade.', 5],
+        ['E você pode descobrir que o esforço, quando é inteiro, tem um sabor próprio. O sabor de estar presente.', 6],
+        ['E existe mais uma coisa que você pode perceber daqui.', 2],
+        [(c) => `Do outro lado deste trabalho, há alguém: ${c.quem}.`, 4],
+        ['Mesmo que essa pessoa nunca saiba de todo o cuidado que você colocou aqui, esse cuidado chega até ela. E torna o dia dela um pouco mais fácil, um pouco melhor.', 5],
+        ['E é natural sentir um contentamento sereno em ser útil. Em entregar algo que realmente serve.', 6],
+        [(c) => `Para levar este estado com você, guarde um gesto simples, a sua âncora: ${c.ancora}.`, 3],
+        ['Sempre que você fizer esse gesto antes de começar uma tarefa, o corpo pode se lembrar desta oficina. Do silêncio, da calma, do prazer de fazer bem feito.', 4],
+        ['Você pode experimentar agora. Faça o seu gesto, e sinta a calma e o foco se reunindo num ponto só.', 9],
+        ['Isso. Esse estado é seu, e fica disponível sempre que você quiser voltar.', 5]
+      ],
+
+      faseRetorno(comTarefa(
+        (t) => `O que espera por você agora: ${t}. Uma coisa de cada vez, com presença. Bom trabalho.`,
+        'A sua tarefa espera por você. Uma coisa de cada vez, com presença. Bom trabalho.'
+      ))
+    ]
+  },
+
+  /* ---------------------------------------------------------------- */
+  {
+    id: 'prazer-em-servir',
+    nome: 'Prazer em Servir',
+    resumo: 'Lembrar de quem recebe o seu trabalho e sentir o gosto de ser útil.',
+    fases: [
+      fasePreparacao('Este é um momento para lembrar por que o seu trabalho importa.'),
+
+      // Fase 2 — onda morna de descanso
+      [
+        ['A cada expiração, você pode deixar o corpo ficar um pouco mais pesado, um pouco mais entregue ao apoio.', 4],
+        ['Imagine uma onda morna de descanso, que começa no alto da cabeça e desce bem devagar.', 4],
+        ['Ela passa pela testa e pelo rosto, e desfaz as pequenas tensões ao redor dos olhos e da boca.', 4],
+        ['Desce pelo pescoço e pelos ombros, que podem se soltar como quem finalmente chega em casa.', 5],
+        ['Aquece o peito, e o coração pode bater no seu ritmo, sem pressa.', 5],
+        ['Escorre pelos braços até as mãos. Estas mãos que tanto fazem podem, agora, apenas descansar.', 5],
+        ['E segue pela barriga, pelas pernas, até os pés, deixando o corpo inteiro morno e confortável.', 5],
+        ['Enquanto isso, talvez você perceba que a mente também pode baixar o volume.', 4],
+        ['A ansiedade costuma morar no futuro. No que vão achar, no que vai dar certo, no que falta conquistar.', 4],
+        ['Mas o futuro não precisa de você neste instante. Ele sabe esperar.', 5],
+        ['Por agora, basta respirar, e deixar cada pensamento apressado se sentar e descansar também.', 6]
+      ],
+
+      // Fase 3 — a trilha que desce até a nascente
+      [
+        ['Agora, você pode se imaginar descendo por uma trilha suave, no meio de um bosque tranquilo.', 4],
+        ['A cada passo, o barulho do mundo fica mais longe, e você ouve, cada vez mais perto, o som de água correndo.', 4],
+        ['Você desce mais um pouco. O ar fica mais fresco, e os passos, mais lentos.', 4],
+        ['E mais um pouco, até chegar a uma clareira, onde nasce uma fonte de água limpa.', 4],
+        ['Você pode se sentar ali, ao lado da nascente, e apenas observar.', 4],
+        ['A água brota sem esforço, e segue o seu caminho, descendo a encosta.', 4],
+        ['Lá embaixo, ela rega as plantas, mata a sede de quem passa, enche os rios. E não pede nada em troca. Não espera aplausos. Apenas corre, e, ao correr, faz o bem.', 7]
+      ],
+
+      // Fase 4 — núcleo: soltar a aprovação, servir, capricho como cuidado, âncora
+      [
+        ['Observando essa água, você pode perceber algo sobre o seu próprio trabalho.', 3],
+        ['Talvez, por muito tempo, você tenha trabalhado de olho na recompensa. No reconhecimento, no elogio, na prova de que você tem valor.', 4],
+        ['E é compreensível. Mas você pode notar como essa espera aperta o peito, e rouba o gosto do que se faz.', 4],
+        ['Então, só por agora, imagine que você coloca essa necessidade de aprovação sobre uma folha, e deixa a correnteza levá-la, devagar, rio abaixo.', 7],
+        ['O seu valor não depende do aplauso. Ele já está aqui, inteiro, antes de qualquer resultado.', 5],
+        [TRAZER_TAREFA, 4],
+        [(c) => `E perceba que, do outro lado dessa tarefa, existe alguém: ${c.quem}.`, 4],
+        ['Alguém com um dia cheio, com preocupações próprias, com uma vida inteira acontecendo.', 3],
+        ['O que você vai fazer agora pode aliviar um peso dessa vida. Resolver um problema, poupar um tempo, trazer um pouco de clareza ou de tranquilidade.', 5],
+        ['Talvez você possa imaginar o momento em que o seu trabalho chega até essa pessoa. E o pequeno alívio que ela sente, mesmo sem saber de onde ele veio.', 6],
+        ['Sinta como é bom ser útil. É um contentamento calmo, que aquece o peito, e que não depende de ninguém agradecer.', 6],
+        [(c) => `E, quando o trabalho é uma forma de cuidar, é natural querer fazê-lo bem. Você pode encontrar esse cuidado em ${c.detalhe}. Como a água, que alcança com a mesma dedicação cada raiz por onde passa.`, 6],
+        ['Fazer bem feito se torna, então, a sua maneira silenciosa de dizer: eu me importo.', 5],
+        [(c) => `Para levar este estado com você, guarde um gesto simples, a sua âncora: ${c.ancora}.`, 3],
+        ['Sempre que você fizer esse gesto antes de começar, pode se lembrar da nascente, e da pessoa do outro lado. E o trabalho volta a ser o que ele é: uma oferta.', 4],
+        ['Experimente agora. Faça o seu gesto, e sinta essa disposição serena de servir ocupando o corpo inteiro.', 9],
+        ['Isso. Esse estado é seu, e você pode voltar a ele sempre que quiser.', 5]
+      ],
+
+      faseRetorno(comTarefa(
+        (t) => `Alguém vai se beneficiar do que você faz agora: ${t}. Como a água, simplesmente comece, e deixe o cuidado fluir. Bom trabalho.`,
+        'Alguém vai se beneficiar do que você faz agora. Como a água, simplesmente comece, e deixe o cuidado fluir. Bom trabalho.'
+      ))
+    ]
+  },
+
+  /* ---------------------------------------------------------------- */
+  {
+    id: 'maestria-no-detalhe',
+    nome: 'Maestria no Detalhe',
+    resumo: 'Desacelerar e reencontrar o gosto pelo capricho em cada detalhe.',
+    fases: [
+      fasePreparacao('Este é um momento para desacelerar, e reencontrar o gosto pelo trabalho bem feito.'),
+
+      // Fase 2 — peso e apoio, começando pelas mãos
+      [
+        ['Você pode começar reparando nos pontos em que o corpo toca a cadeira, ou o chão. E deixar que esse apoio sustente todo o seu peso.', 4],
+        ['Não é preciso segurar nada. O corpo sabe descansar sozinho, quando a gente permite.', 4],
+        ['Leve a atenção para as mãos. Talvez você note o peso delas, a temperatura, ou um leve formigamento na ponta dos dedos.', 5],
+        ['E esse repouso das mãos pode subir, devagar, pelos pulsos, pelos antebraços, até os ombros.', 5],
+        ['O pescoço se alonga, o rosto se suaviza, e a testa fica lisa, como a superfície de um lago parado.', 5],
+        ['A cada vez que o ar sai, o corpo afunda um pouco mais no descanso.', 5],
+        ['As costas se soltam. A barriga amolece. As pernas e os pés ficam pesados e quietos.', 5],
+        ['E, com o corpo assim, você pode perceber que a pressa também vai se desfazendo.', 4],
+        ['A pressa quer chegar logo ao fim. Quer o resultado pronto, a tarefa riscada da lista.', 4],
+        ['Mas, neste momento, não há nenhum lugar aonde chegar. Você pode deixar o relógio lá fora, e ficar somente com este instante.', 5],
+        ['Devagar. Bem devagar. Como quem tem todo o tempo de que precisa.', 6]
+      ],
+
+      // Fase 3 — afinar um instrumento, corda por corda
+      [
+        ['Agora, você pode imaginar que tem nas mãos um instrumento de cordas. Um violão antigo, de madeira bem cuidada.', 4],
+        ['Você está numa sala silenciosa, e vai afiná-lo, corda por corda, sem nenhuma pressa.', 3],
+        ['Você toca a primeira corda, e gira a tarraxa bem devagar, ouvindo o som se aproximar da nota certa.', 5],
+        ['A cada pequena volta, os ruídos de fora ficam mais distantes, e a sua atenção, mais fina.', 4],
+        ['Mais uma corda. E mais outra. O ouvido se aguça, a mente se aquieta, e você mergulha mais fundo nessa escuta.', 5],
+        ['Até que todas as cordas soam juntas, em harmonia. E essa harmonia parece vibrar, bem de leve, dentro do peito.', 5],
+        ['Neste lugar afinado e silencioso, a sua atenção é inteira.', 6]
+      ],
+
+      // Fase 4 — núcleo: calar a cobrança, capricho, servir, âncora
+      [
+        ['E é daqui, deste silêncio afinado, que você pode olhar de outro modo para o seu trabalho.', 3],
+        ['Talvez você conheça a voz que pergunta, o tempo todo: já acabou? Ficou bom? O que vão achar?', 4],
+        ['Você pode perceber como essa voz puxa a atenção para longe das mãos, para um resultado que ainda nem existe.', 4],
+        ['Então, só por agora, você pode baixar o volume dessa voz, como quem gira uma tarraxa, devagar, até que ela se cale.', 6],
+        ['O resultado virá no tempo dele. Ele é apenas a soma de muitos instantes bem cuidados. E só um desses instantes está nas suas mãos: este.', 5],
+        [TRAZER_TAREFA, 4],
+        ['Pense num bom artesão. Ele lixa com o mesmo cuidado a parte da gaveta que ninguém vai ver. Não por obrigação, mas porque há um prazer próprio nas coisas bem feitas.', 5],
+        [(c) => `Você pode levar esse mesmo olhar para a sua tarefa. E encontrar interesse em ${c.detalhe}.`, 4],
+        ['Talvez note como é agradável ir um pouco mais devagar, e fazer certo. Conferir. Ajustar. Deixar limpo, claro e bem acabado.', 5],
+        ['Cada detalhe cuidado é como uma corda afinada. Sozinho, parece pequeno. Junto com os outros, vira música.', 5],
+        ['E existe uma calma muito particular em trabalhar assim. Com capricho, a mente para de correr, e descansa dentro do próprio fazer.', 6],
+        ['E esse capricho não termina em você.', 2],
+        [(c) => `Do outro lado do seu trabalho, existe alguém: ${c.quem}.`, 4],
+        ['Cada detalhe bem cuidado é uma gentileza silenciosa para essa pessoa. Algo que funciona, que dá para confiar, que facilita a vida dela.', 5],
+        ['E você pode sentir a satisfação serena de entregar algo digno de confiança. Um trabalho que serve de verdade.', 6],
+        [(c) => `Para levar este estado com você, guarde um gesto simples, a sua âncora: ${c.ancora}.`, 3],
+        ['Sempre que você fizer esse gesto antes de começar, as mãos e a mente podem se lembrar desta afinação. Da calma, da atenção fina, do gosto pelo detalhe.', 4],
+        ['Experimente agora. Faça o seu gesto, e sinta a atenção se afinando, como a última corda chegando à nota certa.', 9],
+        ['Isso. Esse estado é seu, e você pode voltar a ele sempre que quiser.', 5]
+      ],
+
+      faseRetorno(comTarefa(
+        (t) => `O seu instrumento está afinado para o que vem agora: ${t}. Um detalhe de cada vez, com capricho. Bom trabalho.`,
+        'O seu instrumento está afinado para o que vem agora. Um detalhe de cada vez, com capricho. Bom trabalho.'
+      ))
+    ]
+  }
+];
+
+
+/* =====================================================================
+   3. PERSONALIZAÇÃO PELA TAREFA (sem IA externa)
+   Palavras-chave na frase do usuário escolhem as imagens da Fase 4:
+   "detalhe" = onde mora o capricho; "quem" = a pessoa servida.
+   A ordem importa: a primeira categoria que casar é a usada.
+   ===================================================================== */
+
+const CATEGORIAS = [
+  { // programação
+    padrao: /\b(program|codig|codific|code|bug|funcionalidade|feature|software|sistema|aplicativo|app\b|site\b|deploy|script|api\b|debug|depur|desenvolv|refator)/,
+    detalhe: 'cada linha de código, cada nome bem escolhido',
+    quem: 'a pessoa que vai usar aquilo que você constrói'
+  },
+  { // ensino e apresentações
+    padrao: /\b(ensin|lecion|dar aula|explic|apresent|palestr|treinar|mentor|orientar)/,
+    detalhe: 'cada explicação, cada exemplo bem escolhido',
+    quem: 'a pessoa que está aprendendo com você'
+  },
+  { // atendimento e conversas
+    padrao: /\b(atend|client|reuni|ligar|ligac|telefon|vend|consult|pacient|suporte|entrevist|negoci|convers|ouvir|receber)/,
+    detalhe: 'cada palavra dita, cada momento de escuta',
+    quem: 'a pessoa que vai estar diante de você'
+  },
+  { // escrita
+    padrao: /\b(escrev|redig|redac|texto|artigo|relatorio|e-?mail|mensage|roteiro|post\b|document|proposta|traduz)/,
+    detalhe: 'cada frase, cada palavra bem escolhida',
+    quem: 'a pessoa que vai ler aquilo que você escreve'
+  },
+  { // números e análise
+    padrao: /\b(planilha|analis|dados|contab|financ|calcul|orcament|balanc|audit|conferir|investim)/,
+    detalhe: 'cada número conferido, cada detalhe verificado',
+    quem: 'a pessoa que vai decidir confiando no seu trabalho'
+  },
+  { // criação visual e sonora
+    padrao: /\b(desenh|design|pint|ilustr|editar|edic|video|foto|music|compor|gravar|layout|criar)/,
+    detalhe: 'cada escolha, cada ajuste fino',
+    quem: 'a pessoa que vai ver e sentir aquilo que você cria'
+  },
+  { // estudo
+    padrao: /\b(estud|ler\b|leitura|aprend|prova|revis|curso|aula|concurso|exercicio|pesquis|memoriz)/,
+    detalhe: 'cada página, cada ideia compreendida de verdade',
+    quem: 'a pessoa que, um dia, vai se beneficiar daquilo que você aprende hoje'
+  },
+  { // trabalho manual e cuidado com a casa
+    padrao: /\b(limp|cozinh|arrum|organiz|consert|montar|lavar|cuidar|constru|costur|plant|reform)/,
+    detalhe: 'cada gesto das suas mãos, cada acabamento',
+    quem: 'a pessoa que vai desfrutar desse cuidado'
+  }
+];
+
+const CATEGORIA_PADRAO = {
+  detalhe: 'cada pequeno gesto, cada detalhe',
+  quem: 'a pessoa que vai receber o resultado do seu trabalho'
+};
+
+/* Limpa uma frase digitada pelo usuário para ser encaixada no meio da narração. */
+function limparFrase(texto) {
+  return String(texto || '').replace(/\s+/g, ' ').trim().replace(/[.!?;:,…\s]+$/, '');
+}
+
+/* Monta o contexto usado para preencher os roteiros. */
+function montarContexto(tarefaDigitada, ancoraDigitada) {
+  let tarefa = limparFrase(tarefaDigitada);
+  // A frase entra no meio da narração: "Atender um cliente" vira "atender um cliente"
+  if (/^[A-ZÀ-Ý][a-zà-ÿ]/.test(tarefa)) tarefa = tarefa[0].toLowerCase() + tarefa.slice(1);
+  // Minúsculas e sem acentos, para as palavras-chave casarem com qualquer grafia
+  const semAcento = tarefa.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const categoria = CATEGORIAS.find((c) => c.padrao.test(semAcento)) || CATEGORIA_PADRAO;
+  return {
+    tarefa,
+    detalhe: categoria.detalhe,
+    quem: categoria.quem,
+    ancora: limparFrase(ancoraDigitada) || ANCORA_PADRAO
+  };
+}
+
+
+/* =====================================================================
+   4. PREPARAÇÃO DO TEXTO PARA A FALA
+   ===================================================================== */
+
+/* Quebra um texto em falas curtas. Textos longos numa única fala são
+   cortados no meio por alguns navegadores (Chrome, Android, iOS). */
+function dividirEmFrases(texto) {
+  const sentencas = texto.match(/[^.!?…]+[.!?…]*\s*/g) || [texto];
+  const pedacos = [];
+
+  for (let sentenca of sentencas) {
+    sentenca = sentenca.trim();
+    // Sentença longa demais: corta na última vírgula (ou espaço) antes do limite
+    while (sentenca.length > LIMITE_FRASE) {
+      let corte = Math.max(
+        sentenca.lastIndexOf(', ', LIMITE_FRASE),
+        sentenca.lastIndexOf('; ', LIMITE_FRASE),
+        sentenca.lastIndexOf(': ', LIMITE_FRASE)
+      );
+      if (corte < 40) corte = sentenca.lastIndexOf(' ', LIMITE_FRASE);
+      if (corte <= 0) break;
+      pedacos.push(sentenca.slice(0, corte + 1).trim());
+      sentenca = sentenca.slice(corte + 1).trim();
+    }
+    if (sentenca) pedacos.push(sentenca);
+  }
+
+  // Junta sentenças curtas vizinhas: menos inícios de fala, entonação mais natural
+  const frases = [];
+  for (const pedaco of pedacos) {
+    const ultima = frases[frases.length - 1];
+    if (ultima && ultima.length + 1 + pedaco.length <= LIMITE_FRASE) {
+      frases[frases.length - 1] = ultima + ' ' + pedaco;
+    } else {
+      frases.push(pedaco);
+    }
+  }
+  return frases;
+}
+
+/* Duração estimada, em segundos, da fala de um texto na velocidade atual. */
+function estimarFala(texto) {
+  return texto.length / (CARACTERES_POR_SEGUNDO * prefs.rate);
+}
+
+/* Transforma um roteiro numa fila linear de blocos prontos para tocar. */
+function montarFila(roteiro, contexto) {
+  const fila = [];
+  let relogio = 0; // segundos estimados desde o início da sessão
+
+  roteiro.fases.forEach((blocos, fase) => {
+    for (const [texto, pausa] of blocos) {
+      const pronto = typeof texto === 'function' ? texto(contexto) : texto;
+      const frases = dividirEmFrases(pronto);
+      // "inicios[i]" = instante estimado em que a frase i começa; o último item marca o início do silêncio
+      const inicios = [];
+      frases.forEach((frase, i) => {
+        inicios.push(relogio);
+        relogio += estimarFala(frase) + (i < frases.length - 1 ? INTERVALO_FRASES / 1000 : 0);
+      });
+      inicios.push(relogio);
+      relogio += pausa;
+      fila.push({ fase, frases, pausa, inicios });
+    }
+  });
+
+  fila.duracao = relogio;
+  return fila;
+}
+
+/* Duração estimada de um roteiro, em minutos inteiros. */
+function minutosEstimados(roteiro) {
+  const contexto = montarContexto(prefs.tarefa, Armazenamento.ler(CHAVE_ANCORA, ''));
+  return Math.max(1, Math.round(montarFila(roteiro, contexto).duracao / 60));
+}
+
+
+/* =====================================================================
+   5. VOZES (Web Speech API)
+   ===================================================================== */
+
+const sintese = 'speechSynthesis' in window ? window.speechSynthesis : null;
+let vozesPt = [];
+
+/* Código de idioma normalizado (o Android às vezes informa "pt_BR"). */
+const idiomaDe = (voz) => String(voz.lang || '').replace('_', '-');
+
+/* Ordem de preferência: pt-BR antes de pt-PT; vozes naturais/aprimoradas antes das demais. */
+function pesoDaVoz(voz) {
+  let peso = 0;
+  if (!/^pt-BR/i.test(idiomaDe(voz))) peso += 10;
+  if (!/natural|neural|premium|enhanced|aprimorad/i.test(voz.name)) peso += 1;
+  return peso;
+}
+
+/* Lê as vozes do aparelho e preenche o seletor só com as de português. */
+function carregarVozes() {
+  if (!sintese) return;
+  const todas = sintese.getVoices() || [];
+  if (!todas.length) return; // ainda carregando (assíncrono em vários navegadores)
+
+  vozesPt = todas
+    .filter((v) => /^pt/i.test(idiomaDe(v)))
+    .sort((a, b) => pesoDaVoz(a) - pesoDaVoz(b) || a.name.localeCompare(b.name));
+
+  const seletor = $('seletor-voz');
+  seletor.textContent = '';
+
+  if (!vozesPt.length) {
+    seletor.add(new Option('Voz padrão do aparelho', ''));
+    $('dica-voz').textContent = 'Nenhuma voz em português foi encontrada. Instale uma voz pt-BR nas configurações de fala do aparelho para uma narração melhor.';
+    $('dica-voz').hidden = false;
+    return;
+  }
+
+  $('dica-voz').hidden = true;
+  for (const voz of vozesPt) {
+    const rotulo = `${voz.name} (${idiomaDe(voz)})${voz.localService ? ' · offline' : ''}`;
+    seletor.add(new Option(rotulo, voz.voiceURI));
+  }
+
+  // Mantém a voz salva; se ela não existir mais, cai na primeira da lista
+  const salva = vozesPt.find((v) => v.voiceURI === prefs.vozURI) || vozesPt.find((v) => v.name === prefs.vozNome);
+  seletor.value = (salva || vozesPt[0]).voiceURI;
+}
+
+/* Voz atualmente selecionada (ou null para a voz padrão do sistema). */
+function vozEscolhida() {
+  const uri = $('seletor-voz').value;
+  return vozesPt.find((v) => v.voiceURI === uri) || null;
+}
+
+/* As vozes chegam de forma assíncrona: ouvimos o evento e também
+   tentamos de novo por alguns segundos (o iOS nem sempre dispara o evento). */
+function iniciarVozes() {
+  if (!sintese) return;
+  carregarVozes();
+  sintese.onvoiceschanged = carregarVozes;
+
+  let tentativas = 0;
+  const repetir = setInterval(() => {
+    tentativas++;
+    if (vozesPt.length || tentativas > 20) {
+      clearInterval(repetir);
+      if (!vozesPt.length && !(sintese.getVoices() || []).length) {
+        // Nenhuma voz listada: a fala ainda pode funcionar com a voz padrão do sistema
+        $('seletor-voz').textContent = '';
+        $('seletor-voz').add(new Option('Voz padrão do aparelho', ''));
+      }
+      return;
+    }
+    carregarVozes();
+  }, 250);
+}
+
+
+/* =====================================================================
+   6. NARRADOR — uma fala por vez, com proteção contra travamentos
+   ===================================================================== */
+
+const Narrador = {
+  ficha: 0,      // identifica a fala atual; respostas de falas antigas são ignoradas
+  atual: null,   // referência à fala em curso (sem ela, alguns navegadores descartam o objeto e o "onend" nunca chega)
+  vigia: null,
+
+  /* Fala um texto curto. Chama aoTerminar() no fim, ou aoFalhar(motivo) em caso de erro. */
+  falar(texto, aoTerminar, aoFalhar) {
+    const ficha = ++this.ficha;
+    clearTimeout(this.vigia);
+
+    const fala = new SpeechSynthesisUtterance(texto);
+    const voz = vozEscolhida();
+    if (voz) fala.voice = voz;
+    fala.lang = voz ? idiomaDe(voz) : 'pt-BR';
+    fala.rate = prefs.rate;
+    fala.pitch = prefs.pitch;
+    fala.volume = 1;
+
+    let encerrada = false;
+    const encerrar = (motivo) => {
+      if (encerrada || ficha !== this.ficha) return;
+      encerrada = true;
+      clearTimeout(this.vigia);
+      this.atual = null;
+      if (motivo) { if (aoFalhar) aoFalhar(motivo); }
+      else if (aoTerminar) aoTerminar();
+    };
+
+    fala.onend = () => encerrar();
+    fala.onerror = (evento) => {
+      // "interrupted"/"canceled" acontecem quando nós mesmos cancelamos; o vigia cuida do resto
+      if (evento.error === 'interrupted' || evento.error === 'canceled') return;
+      encerrar(evento.error || 'erro');
+    };
+
+    // Vigia: se o navegador "engolir" o fim da fala, a sessão segue adiante mesmo assim
+    this.vigia = setTimeout(() => {
+      if (encerrada || ficha !== this.ficha) return;
+      try { sintese.cancel(); } catch { /* ignorar */ }
+      encerrar();
+    }, estimarFala(texto) * 2500 + 6000);
+
+    this.atual = fala;
+    if (sintese.speaking || sintese.pending) sintese.cancel();
+    sintese.speak(fala);
+    if (sintese.paused) sintese.resume();
+  },
+
+  /* Interrompe qualquer fala e invalida as respostas pendentes. */
+  calar() {
+    this.ficha++;
+    clearTimeout(this.vigia);
+    this.atual = null;
+    try { sintese.cancel(); } catch { /* ignorar */ }
+  }
+};
+
+
+/* =====================================================================
+   7. TELA SEMPRE LIGADA (Screen Wake Lock API)
+   ===================================================================== */
+
+const Tela = {
+  trava: null,
+  desejada: false,
+  suportada: 'wakeLock' in navigator,
+
+  /* Pede ao aparelho para não apagar a tela durante a sessão. */
+  async manter() {
+    this.desejada = true;
+    if (!this.suportada || this.trava) return;
+    try {
+      const trava = await navigator.wakeLock.request('screen');
+      // Se a sessão foi pausada enquanto o pedido estava em andamento, devolve na hora
+      if (!this.desejada) { trava.release().catch(() => {}); return; }
+      this.trava = trava;
+      trava.addEventListener('release', () => { if (this.trava === trava) this.trava = null; });
+    } catch { /* bateria fraca ou aba em segundo plano: segue sem a trava */ }
+  },
+
+  /* Libera a trava (ao pausar, encerrar ou concluir). */
+  liberar() {
+    this.desejada = false;
+    const trava = this.trava;
+    this.trava = null;
+    if (trava) trava.release().catch(() => {});
+  }
+};
+
+// O sistema solta a trava quando o app vai para segundo plano; ao voltar, pedimos de novo
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && Sessao.estado === 'tocando') Tela.manter();
+});
+
+
+/* =====================================================================
+   8. SESSÃO — percorre a fila alternando fala e silêncio cronometrado
+   ===================================================================== */
+
+const Sessao = {
+  estado: 'parada',   // 'parada' | 'tocando' | 'pausada'
+  roteiro: null,
+  contexto: null,
+  fila: [],
+  iBloco: 0,
+  iFrase: 0,
+  falhas: 0,
+  // Controle das esperas (silêncios), para poder pausar e retomar do ponto exato
+  temporizador: null,
+  aposEspera: null,
+  fimDaEspera: 0,
+  restante: 0,
+
+  /* Deve ser chamada diretamente de um clique: os navegadores móveis só liberam áudio assim. */
+  iniciar(roteiro) {
+    this.roteiro = roteiro;
+    this.contexto = montarContexto($('campo-tarefa').value, $('campo-ancora').value);
+    this.fila = montarFila(roteiro, this.contexto);
+    this.iBloco = 0;
+    this.iFrase = 0;
+    this.falhas = 0;
+    this.aposEspera = null;
+    this.estado = 'tocando';
+
+    mostrarTela('tela-sessao');
+    $('sessao-roteiro').textContent = roteiro.nome;
+    $('tela-sessao').classList.remove('pausada');
+    $('botao-pausar').textContent = 'Pausar';
+    $('dica-tela').hidden = Tela.suportada;
+    $('barra-progresso').style.width = '0%';
+
+    Tela.manter();
+    this.avancar();
+  },
+
+  /* Passo principal: fala a próxima frase ou cumpre o silêncio do bloco. */
+  avancar() {
+    if (this.estado !== 'tocando') return;
+    const bloco = this.fila[this.iBloco];
+    if (!bloco) { this.concluir(); return; }
+
+    this.atualizarPainel(bloco);
+
+    // Ainda há frases neste bloco: fala a próxima
+    if (this.iFrase < bloco.frases.length) {
+      Narrador.falar(
+        bloco.frases[this.iFrase],
+        () => { this.falhas = 0; this.aposFrase(bloco); },
+        (motivo) => this.aoFalhar(motivo, bloco)
+      );
+      return;
+    }
+
+    // Frases terminadas: silêncio real, cronometrado, antes do próximo bloco
+    this.esperar(bloco.pausa * 1000, () => {
+      this.iBloco++;
+      this.iFrase = 0;
+      this.avancar();
+    });
+  },
+
+  aposFrase(bloco) {
+    this.iFrase++;
+    if (this.iFrase < bloco.frases.length) this.esperar(INTERVALO_FRASES, () => this.avancar());
+    else this.avancar();
+  },
+
+  /* Erros de fala: um tropeço isolado é ignorado; falhas seguidas encerram a sessão com um aviso. */
+  aoFalhar(motivo, bloco) {
+    this.falhas++;
+    if (motivo === 'not-allowed' || this.falhas >= 3) {
+      this.encerrar();
+      avisar(motivo === 'not-allowed'
+        ? 'O navegador bloqueou o áudio. Toque em “Iniciar sessão” novamente.'
+        : 'Não foi possível reproduzir a voz neste aparelho. Confira o volume e as vozes instaladas.');
+      return;
+    }
+    this.aposFrase(bloco);
+  },
+
+  /* Espera "ms" e então executa "depois". Guarda o necessário para pausar no meio. */
+  esperar(ms, depois) {
+    clearTimeout(this.temporizador);
+    this.aposEspera = depois;
+    this.fimDaEspera = Date.now() + ms;
+    this.temporizador = setTimeout(() => {
+      this.aposEspera = null;
+      depois();
+    }, ms);
+  },
+
+  pausar() {
+    if (this.estado !== 'tocando') return;
+    this.estado = 'pausada';
+    if (this.aposEspera) {
+      // Pausou durante um silêncio: guarda quanto faltava
+      clearTimeout(this.temporizador);
+      this.restante = Math.max(0, this.fimDaEspera - Date.now());
+    } else {
+      // Pausou durante uma fala: ela será repetida do início ao retomar
+      Narrador.calar();
+    }
+    Tela.liberar();
+    $('tela-sessao').classList.add('pausada');
+    $('botao-pausar').textContent = 'Continuar';
+  },
+
+  retomar() {
+    if (this.estado !== 'pausada') return;
+    this.estado = 'tocando';
+    Tela.manter();
+    $('tela-sessao').classList.remove('pausada');
+    $('botao-pausar').textContent = 'Pausar';
+    if (this.aposEspera) this.esperar(this.restante, this.aposEspera);
+    else this.avancar();
+  },
+
+  /* Interrompe sem registrar no histórico e volta à tela inicial. */
+  encerrar() {
+    this.parar();
+    mostrarTela('tela-inicio');
+  },
+
+  /* Chegou ao fim das 5 fases: registra no histórico e mostra a conclusão. */
+  concluir() {
+    const minutos = Math.max(1, Math.round(this.fila.duracao / 60));
+    const roteiro = this.roteiro;
+    const contexto = this.contexto;
+    this.parar();
+
+    const historico = Armazenamento.ler(CHAVE_HISTORICO, []);
+    historico.unshift({ roteiro: roteiro.nome, tarefa: contexto.tarefa, data: new Date().toISOString(), minutos });
+    Armazenamento.gravar(CHAVE_HISTORICO, historico.slice(0, 200));
+    desenharHistorico();
+
+    $('fim-mensagem').textContent = contexto.tarefa
+      ? `Faça a sua âncora e comece: ${contexto.tarefa}.`
+      : 'Faça a sua âncora e comece a sua tarefa.';
+    mostrarTela('tela-fim');
+  },
+
+  parar() {
+    this.estado = 'parada';
+    clearTimeout(this.temporizador);
+    this.aposEspera = null;
+    Narrador.calar();
+    Tela.liberar();
+  },
+
+  /* Atualiza o nome da fase, a barra de progresso e o tempo restante. */
+  atualizarPainel(bloco) {
+    const decorrido = bloco.inicios[Math.min(this.iFrase, bloco.inicios.length - 1)];
+    const total = this.fila.duracao;
+    $('sessao-fase').textContent = `Fase ${bloco.fase + 1} de ${FASES.length} · ${FASES[bloco.fase]}`;
+    $('barra-progresso').style.width = `${Math.min(100, (decorrido / total) * 100).toFixed(1)}%`;
+    const faltam = Math.max(1, Math.ceil((total - decorrido) / 60));
+    $('sessao-tempo').textContent = `cerca de ${faltam} min restante${faltam > 1 ? 's' : ''}`;
+  }
+};
+
+
+/* =====================================================================
+   9. INTERFACE
+   ===================================================================== */
+
+function mostrarTela(id) {
+  for (const tela of ['tela-inicio', 'tela-sessao', 'tela-fim']) $(tela).hidden = tela !== id;
+  window.scrollTo(0, 0);
+}
+
+/* Mensagem discreta abaixo do botão de iniciar. */
+function avisar(texto) {
+  $('aviso-voz').textContent = texto;
+  $('aviso-voz').hidden = !texto;
+}
+
+/* Cria os cartões dos roteiros (rádio + rótulo) com a duração estimada. */
+function desenharRoteiros() {
+  const lista = $('lista-roteiros');
+  const selecionado = ROTEIROS.some((r) => r.id === prefs.roteiro) ? prefs.roteiro : ROTEIROS[0].id;
+  lista.textContent = '';
+
+  for (const roteiro of ROTEIROS) {
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'roteiro';
+    radio.id = `roteiro-${roteiro.id}`;
+    radio.value = roteiro.id;
+    radio.className = 'oculto';
+    radio.checked = roteiro.id === selecionado;
+    radio.addEventListener('change', () => { prefs.roteiro = roteiro.id; salvarPrefs(); });
+
+    const cartao = document.createElement('label');
+    cartao.className = 'cartao';
+    cartao.htmlFor = radio.id;
+    const titulo = document.createElement('strong');
+    titulo.textContent = roteiro.nome;
+    const duracao = document.createElement('small');
+    duracao.textContent = `≈ ${minutosEstimados(roteiro)} min`;
+    titulo.appendChild(duracao);
+    const resumo = document.createElement('span');
+    resumo.textContent = roteiro.resumo;
+    cartao.append(titulo, resumo);
+
+    lista.append(radio, cartao);
+  }
+}
+
+function roteiroSelecionado() {
+  const marcado = document.querySelector('input[name="roteiro"]:checked');
+  return ROTEIROS.find((r) => marcado && r.id === marcado.value) || ROTEIROS[0];
+}
+
+/* Lista as sessões concluídas (as 15 mais recentes). */
+function desenharHistorico() {
+  const historico = Armazenamento.ler(CHAVE_HISTORICO, []);
+  const lista = $('lista-historico');
+  lista.textContent = '';
+  $('contagem-historico').textContent = historico.length
+    ? `${historico.length} ${historico.length === 1 ? 'sessão' : 'sessões'}`
+    : '';
+  $('botao-limpar').hidden = !historico.length;
+
+  if (!historico.length) {
+    const vazio = document.createElement('li');
+    vazio.textContent = 'Nenhuma sessão concluída ainda.';
+    lista.appendChild(vazio);
+    return;
+  }
+
+  for (const item of historico.slice(0, 15)) {
+    const linha = document.createElement('li');
+    const data = new Date(item.data);
+    const quando = isNaN(data) ? '' : data.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    linha.textContent = `${item.roteiro} · ${item.minutos} min`;
+    const detalhe = document.createElement('small');
+    detalhe.textContent = [quando, item.tarefa].filter(Boolean).join(' — ');
+    linha.appendChild(detalhe);
+    lista.appendChild(linha);
+  }
+}
+
+/* Liga os campos e botões da tela inicial. */
+function iniciarInterface() {
+  // Tarefa atual
+  $('campo-tarefa').value = prefs.tarefa;
+  $('campo-tarefa').addEventListener('input', (e) => { prefs.tarefa = e.target.value; salvarPrefs(); });
+
+  // Âncora pessoal
+  $('campo-ancora').value = Armazenamento.ler(CHAVE_ANCORA, '');
+  $('campo-ancora').addEventListener('input', (e) => Armazenamento.gravar(CHAVE_ANCORA, e.target.value));
+
+  // Voz
+  $('seletor-voz').addEventListener('change', () => {
+    const voz = vozEscolhida();
+    prefs.vozURI = voz ? voz.voiceURI : '';
+    prefs.vozNome = voz ? voz.name : '';
+    salvarPrefs();
+  });
+
+  // Velocidade e tom
+  const ligarControle = (idControle, idValor, chave) => {
+    const controle = $(idControle);
+    const mostrar = () => { $(idValor).textContent = Number(prefs[chave]).toFixed(2).replace('.', ','); };
+    controle.value = prefs[chave];
+    mostrar();
+    controle.addEventListener('input', () => { prefs[chave] = Number(controle.value); mostrar(); });
+    controle.addEventListener('change', () => { salvarPrefs(); desenharRoteiros(); });
+  };
+  ligarControle('controle-velocidade', 'valor-velocidade', 'rate');
+  ligarControle('controle-tom', 'valor-tom', 'pitch');
+
+  // Testar voz
+  $('botao-testar').addEventListener('click', () => {
+    if (!sintese) return;
+    Narrador.falar('Esta é a voz que vai guiar a sua sessão. Você pode ajustar a velocidade e o tom, até ficar confortável.');
+  });
+
+  // Sessão
+  $('botao-iniciar').addEventListener('click', () => {
+    avisar('');
+    Sessao.iniciar(roteiroSelecionado());
+  });
+  $('botao-pausar').addEventListener('click', () => {
+    if (Sessao.estado === 'tocando') Sessao.pausar(); else Sessao.retomar();
+  });
+  $('botao-encerrar').addEventListener('click', () => Sessao.encerrar());
+  $('botao-voltar').addEventListener('click', () => mostrarTela('tela-inicio'));
+
+  // Histórico
+  $('botao-limpar').addEventListener('click', () => {
+    Armazenamento.gravar(CHAVE_HISTORICO, []);
+    desenharHistorico();
+  });
+
+  // Sem a Web Speech API não há narração: avisa e desativa o início
+  if (!sintese) {
+    $('botao-iniciar').disabled = true;
+    $('botao-testar').disabled = true;
+    avisar('Este navegador não oferece síntese de voz. Abra o app no Chrome (Android) ou no Safari (iPhone).');
+  }
+
+  desenharRoteiros();
+  desenharHistorico();
+}
+
+// Ao sair ou recarregar a página, cala a narração (o Chrome continuaria falando)
+window.addEventListener('pagehide', () => { if (sintese) sintese.cancel(); });
+
+
+/* =====================================================================
+   10. PWA — instalação, ícone do iOS e Service Worker
+   ===================================================================== */
+
+let conviteDeInstalacao = null; // evento "beforeinstallprompt" guardado (Chrome/Edge/Android)
+
+function iniciarInstalacao() {
+  const jaInstalado = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (jaInstalado) return;
+
+  const botao = $('botao-instalar');
+  const dica = $('dica-instalar');
+  botao.hidden = false;
+
+  // O navegador avisa quando o app pode ser instalado com um toque
+  window.addEventListener('beforeinstallprompt', (evento) => {
+    evento.preventDefault();
+    conviteDeInstalacao = evento;
+  });
+
+  window.addEventListener('appinstalled', () => {
+    conviteDeInstalacao = null;
+    botao.hidden = true;
+    dica.hidden = true;
+  });
+
+  botao.addEventListener('click', async () => {
+    if (conviteDeInstalacao) {
+      conviteDeInstalacao.prompt();
+      await conviteDeInstalacao.userChoice.catch(() => {});
+      conviteDeInstalacao = null;
+      return;
+    }
+    // Sem instalação automática (iPhone, Firefox...): mostra o caminho manual
+    const ehIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+                  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const ehAndroid = /android/i.test(navigator.userAgent);
+    dica.textContent = ehIOS
+      ? 'No Safari, toque em Compartilhar (o quadrado com a seta para cima) e depois em “Adicionar à Tela de Início”.'
+      : ehAndroid
+        ? 'Abra o menu do navegador (⋮) e toque em “Instalar app” ou “Adicionar à tela inicial”.'
+        : 'Use o ícone de instalar na barra de endereço, ou o menu do navegador, em “Instalar” / “Adicionar à tela inicial”.';
+    dica.hidden = !dica.hidden;
+  });
+}
+
+/* O iOS ignora ícones SVG: desenhamos o mesmo ícone num canvas e o entregamos como PNG. */
+function gerarIconeApple() {
+  try {
+    const tela = document.createElement('canvas');
+    tela.width = tela.height = 180;
+    const c = tela.getContext('2d');
+    c.fillStyle = '#0c0f13';
+    c.fillRect(0, 0, 180, 180);
+    const anel = (raio, cor) => {
+      c.beginPath();
+      c.arc(90, 90, raio, 0, Math.PI * 2);
+      c.strokeStyle = cor;
+      c.lineWidth = 3.5;
+      c.stroke();
+    };
+    anel(53, '#2a3a44');
+    anel(35, '#3f5a66');
+    c.beginPath();
+    c.arc(90, 90, 17, 0, Math.PI * 2);
+    c.fillStyle = '#7fa3ad';
+    c.fill();
+
+    const link = document.createElement('link');
+    link.rel = 'apple-touch-icon';
+    link.href = tela.toDataURL('image/png');
+    document.head.appendChild(link);
+  } catch { /* sem canvas: o iOS usa uma captura da tela como ícone */ }
+}
+
+/* Service Worker: guarda os arquivos para o app abrir offline / em modo avião. */
+function registrarServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => { /* ex.: aberto via file:// */ });
+  });
+}
+
+
+/* =====================================================================
+   11. INÍCIO
+   ===================================================================== */
+
+iniciarInterface();
+iniciarVozes();
+iniciarInstalacao();
+gerarIconeApple();
+registrarServiceWorker();
+</script>
+</body>
+</html>
